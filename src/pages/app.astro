@@ -88,6 +88,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
                 <button type="button" id="a-pass-toggle" class="absolute inset-y-0 right-0 px-3.5 text-texto-3 transition hover:text-texto" title="Mostrar contraseña">👁</button>
               </div>
             </div>
+            <div id="a-captcha" class="flex min-h-0 justify-center empty:hidden"></div>
             <button id="a-submit" class="btn-primary w-full py-3">Entrar</button>
             <div class="space-y-3 border-t border-borde pt-5 text-center">
               <button type="button" id="a-toggle" class="btn-link font-semibold text-brand hover:text-[#3D5EF0]">¿No tienes cuenta? Crear una</button>
@@ -334,6 +335,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
                 <label class="flex items-center gap-2 text-sm text-texto-2">
                   <input id="pw-show" type="checkbox" class="accent-brand" /> Mostrar contraseñas
                 </label>
+                <div id="pw-captcha" class="flex justify-center empty:hidden"></div>
                 <button id="pw-submit" class="btn-primary w-full py-3">Cambiar contraseña</button>
                 <p class="rounded-xl bg-amber-50 p-3 text-xs text-amber-800 ring-1 ring-amber-200">
                   Al cambiarla recibirás una <b>llave de recuperación nueva</b> (la actual deja de servir) y tendrás que
@@ -505,7 +507,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
     <div id="toast" class="fixed inset-x-4 top-4 z-30 hidden cursor-pointer items-center gap-3 rounded-2xl bg-superficie p-3 pr-4 shadow-xl ring-1 ring-borde sm:inset-x-auto sm:right-4 sm:max-w-sm"></div>
 
     <script>
-      import { API_URL } from '../config';
+      import { API_URL, RECAPTCHA_SITE_KEY } from '../config';
       const $ = (s) => document.querySelector(s);
       const store = {
         get: (k, d = null) => localStorage.getItem(k) ?? d,
@@ -574,6 +576,33 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         }, { once: true }));
       }
 
+      // ---------- reCAPTCHA v2 ("No soy un robot") ----------
+      // Se pide en register, login y recover. El token va en el encabezado X-Recaptcha-Token y la API lo
+      // verifica con Google. Cada token sirve una sola vez y vence a los 2 min: la casilla se reinicia tras cada envío.
+      const captcha = { ready: false, ids: {} };
+      function loadCaptcha() {
+        if (!RECAPTCHA_SITE_KEY) return;
+        window.onCaptchaLoad = () => {
+          for (const el of ['a-captcha', 'pw-captcha']) {
+            captcha.ids[el] = window.grecaptcha.render(el, { sitekey: RECAPTCHA_SITE_KEY, theme: 'light' });
+          }
+          captcha.ready = true;
+        };
+        const s = document.createElement('script');
+        s.src = 'https://www.google.com/recaptcha/api.js?onload=onCaptchaLoad&render=explicit&hl=es';
+        s.async = true; s.defer = true;
+        s.onerror = () => toast('No se pudo cargar el reCAPTCHA. Revisa tu conexión o el bloqueador de anuncios.', 'error');
+        document.head.append(s);
+      }
+      // Encabezados con el token del widget `el`; null (y aviso) si falta marcar la casilla.
+      function captchaHeaders(el) {
+        if (!RECAPTCHA_SITE_KEY) return {};
+        const token = captcha.ready ? window.grecaptcha.getResponse(captcha.ids[el]) : '';
+        if (!token) { toast('Marca la casilla "No soy un robot"', 'warning'); return null; }
+        return { 'X-Recaptcha-Token': token };
+      }
+      function resetCaptcha(el) { if (captcha.ready) window.grecaptcha.reset(captcha.ids[el]); }
+
       // ---------- Cliente de la API ----------
       async function call(method, path, body, o = {}) {
         const token = o.token ?? (o.auth === false ? null : store.get('at'));
@@ -581,7 +610,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         try {
           res = await fetch(API + path, {
             method,
-            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(o.headers || {}) },
             body: body ? JSON.stringify(body) : undefined,
           });
         } catch {
@@ -749,7 +778,11 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           const { email, password } = ev;
           showEmailVerify(null);
           // Con el correo verificado, el login devuelve el QR (primera vez) o pide el código del Authenticator.
-          if (password) {
+          if (password && RECAPTCHA_SITE_KEY) {
+            // El login pide reCAPTCHA: se vuelve al formulario (correo y contraseña siguen escritos).
+            setMode('login');
+            toast('Correo verificado. Marca la casilla "No soy un robot" y pulsa Entrar.', 'success');
+          } else if (password) {
             try { showMfa(await call('POST', '/v1/auth/login', { email, password }, { auth: false })); }
             catch (err) { toast(err.message, 'error'); setMode('login'); }
           } else setMode('login');
@@ -788,9 +821,12 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         const email = $('#a-email').value.trim(), pass = $('#a-pass').value;
         authEmail = email;
         const body = mode === 'recover' ? { email, recoveryKey: $('#a-rk').value.trim(), newPassword: pass } : { email, password: pass };
+        const headers = captchaHeaders('a-captcha');
+        if (!headers) return;
+        $('#a-submit').disabled = true;
         try {
           // Ninguno entrega sesión. Registro → código al correo; login/recover → mfaToken (y QR si toca).
-          const r = await call('POST', '/v1/auth/' + mode, body, { auth: false });
+          const r = await call('POST', '/v1/auth/' + mode, body, { auth: false, headers });
           pendingAuth = { r, email, password: pass, sentAt: mode === 'register' ? Date.now() : null };
           if (r.recoveryKey) {
             $('#rk').textContent = r.recoveryKey;
@@ -802,6 +838,9 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             showEmailVerify({ email, password: pass, sentAt: null },
               { warn: 'Tu correo aún no está verificado. Escribe el código que te enviamos o pide uno nuevo.' });
           } else toast(err.message, 'error');
+        } finally {
+          $('#a-submit').disabled = false;
+          resetCaptcha('a-captcha'); // el token ya se usó (o falló): hay que marcar la casilla otra vez
         }
       };
       let pendingAuth = null; // respuesta guardada mientras el usuario anota la llave de recuperación
@@ -947,6 +986,8 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         const recoveryKey = $('#pw-rk').value.trim(), newPassword = $('#pw-new').value;
         if (!email) return toast('Escribe el correo de tu cuenta', 'warning');
         if (newPassword !== $('#pw-confirm').value) return toast('Las contraseñas nuevas no coinciden', 'warning');
+        const headers = captchaHeaders('pw-captcha');
+        if (!headers) return;
         if (!(await ask({
           title: '¿Cambiar la contraseña?',
           message: 'Recibirás una llave de recuperación nueva y tendrás que volver a escanear el QR en tu app Authenticator.',
@@ -954,7 +995,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         }))) return;
         $('#pw-submit').disabled = true;
         try {
-          const r = await call('POST', '/v1/auth/recover', { email, recoveryKey, newPassword }, { auth: false });
+          const r = await call('POST', '/v1/auth/recover', { email, recoveryKey, newPassword }, { auth: false, headers });
           e.target.reset(); $('#pw-show').onchange();
           // Las sesiones ya fueron revocadas: se pasa a la pantalla de acceso con la llave nueva y luego el QR.
           clearSession(); showAuth();
@@ -965,7 +1006,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           toast('Contraseña actualizada. Guarda tu llave nueva y vuelve a vincular el Authenticator.', 'success');
         } catch (err) {
           toast(err.status === 401 ? 'La llave de recuperación no es válida para esta cuenta' : err.message, 'error');
-        } finally { $('#pw-submit').disabled = false; }
+        } finally { $('#pw-submit').disabled = false; resetCaptcha('pw-captcha'); }
       };
 
       // Tokens del Atajo de iPhone
@@ -1371,6 +1412,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         'Se borra la última cuenta registrada (nunca la del administrador) con todos sus datos. No se puede deshacer.');
 
       // ---------- Arranque ----------
+      loadCaptcha();
       store.get('at') ? showApp() : showAuth();
     </script>
   </body>

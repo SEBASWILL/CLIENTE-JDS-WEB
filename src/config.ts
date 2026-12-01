@@ -2,8 +2,12 @@
 // Sin "/" al final. Para desarrollo local usa 'http://localhost:3000'.https://api.cashly.lat
 export const API_URL = 'https://api.cashly.lat';
 
+// Clave DEL SITIO (pública) de reCAPTCHA v2 "No soy un robot": https://www.google.com/recaptcha/admin
+// La clave SECRETA va en la API (RECAPTCHA_SECRET), nunca aquí. Vacía = no se muestra el reCAPTCHA.
+export const RECAPTCHA_SITE_KEY = '6Le9_TouAAAAANWJVTeoZOLYC6BS9BEl9lEHbrk7';
+
 // Versión de la web que se muestra en la esquina inferior derecha.
-export const VERSION = '5.1';
+export const VERSION = '5.2';
 
 // Nombre de la aplicación (landing y app).
 export const APP_NAME = 'Cashly';
