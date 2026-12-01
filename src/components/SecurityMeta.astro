@@ -1,0 +1,10 @@
+---
+// Políticas de seguridad dentro del HTML. Complementan (no reemplazan) los encabezados de CloudFront:
+// HSTS y X-Content-Type-Options solo existen como encabezado HTTP.
+// La CSP solo se aplica en producción: en `astro dev` Vite inyecta scripts que la CSP bloquearía.
+import { contentSecurityPolicy } from '../security';
+
+const csp = contentSecurityPolicy({ forMeta: true });
+---
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+<meta name="referrer" content="strict-origin-when-cross-origin" />

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import { VERSION, APP_NAME } from '../config';
 import Logo from '../components/Logo.astro';
+import SecurityMeta from '../components/SecurityMeta.astro';
 import logo from '../assets/logo.jpeg';
 
 const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
@@ -12,6 +13,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SecurityMeta />
     <title>{APP_NAME}</title>
     <meta name="theme-color" content="#F4F5F9" />
     <link rel="icon" type="image/png" href={favicon.src} />
