@@ -21,9 +21,9 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
   </head>
   <body class="tema-claro min-h-screen bg-fondo font-inter text-texto antialiased">
 
-    <!-- ============ LOGIN / REGISTRO ============ -->
+    {/* ============ LOGIN / REGISTRO ============ */}
     <main id="auth" class="hidden min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <!-- Panel de marca (solo en pantallas grandes) -->
+      {/* Panel de marca (solo en pantallas grandes) */}
       <aside class="relative hidden overflow-hidden bg-cashly-fondo p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div class="fondo-cuadricula pointer-events-none absolute inset-0"></div>
         <div class="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand/30 blur-3xl"></div>
@@ -39,7 +39,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             Paga con Apple Pay y mira al instante en qué se va tu plata, cuánto llevas y cuánto te queda del mes.
           </p>
 
-          <!-- Tarjetas de ejemplo -->
+          {/* Tarjetas de ejemplo */}
           <div class="mt-10 space-y-3">
             <div class="flex items-center gap-3 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
               <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cashly text-lg">⚡</span>
@@ -63,7 +63,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         <p class="relative text-xs text-white/50">🔐 Protegido con verificación en dos pasos y llave de recuperación.</p>
       </aside>
 
-      <!-- Formularios -->
+      {/* Formularios */}
       <div class="flex items-center justify-center px-5 py-10 sm:px-10">
         <div class="w-full max-w-sm">
           <a href="/" class="mb-10 inline-block text-xl lg:hidden"><Logo size={36} /></a>
@@ -96,7 +96,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             </div>
           </form>
 
-          <!-- Verificación del correo: código de 6 dígitos enviado al registrarse -->
+          {/* Verificación del correo: código de 6 dígitos enviado al registrarse */}
           <form id="email-form" class="hidden space-y-5">
             <div>
               <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-2xl">📧</span>
@@ -111,7 +111,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             <button type="button" id="ev-cancel" class="btn-link">← Cancelar y volver</button>
           </form>
 
-          <!-- Segundo paso: código del Authenticator (y QR si aún no lo configuró) -->
+          {/* Segundo paso: código del Authenticator (y QR si aún no lo configuró) */}
           <form id="mfa-form" class="hidden space-y-5">
             <div>
               <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-2xl">🔐</span>
@@ -143,7 +143,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       </div>
     </main>
 
-    <!-- ============ APP ============ -->
+    {/* ============ APP ============ */}
     <div id="app" class="hidden">
       <header class="sticky top-0 z-10 border-b border-borde bg-superficie/85 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
@@ -158,7 +158,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           <button data-tab="reportes" class="flex-1 rounded-xl px-3 py-2 transition">📅 Reportes</button>
           <button data-tab="metas" class="flex-1 rounded-xl px-3 py-2 transition">🎯 Metas</button>
           <button data-tab="perfil" class="flex-1 rounded-xl px-3 py-2 transition">👤 Perfil</button>
-          <!-- Solo se muestra si la API reconoce la cuenta como administrador -->
+          {/* Solo se muestra si la API reconoce la cuenta como administrador */}
           <button data-tab="admin" class="hidden flex-1 rounded-xl px-3 py-2 transition">🛡️ Admin</button>
         </nav>
         <div id="demo-note" class="hidden rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">
@@ -166,10 +166,10 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           <button id="demo-retry" class="font-semibold underline">Reintentar con la API real</button>
         </div>
 
-        <!-- ============ RESUMEN ============ -->
+        {/* ============ RESUMEN ============ */}
         <div id="tab-resumen" class="space-y-6">
           <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <!-- Tarjeta principal: mismo degradado oscuro del ícono de la app -->
+            {/* Tarjeta principal: mismo degradado oscuro del ícono de la app */}
             <div class="relative overflow-hidden rounded-2xl bg-cashly-fondo p-5 text-white shadow-lg shadow-[#16204A]/20">
               <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-brand-cian/30 blur-2xl"></div>
               <p class="relative text-xs font-medium tracking-wide text-white/70 uppercase">Total gastado</p>
@@ -235,7 +235,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           </section>
         </div>
 
-        <!-- ============ REPORTES ============ -->
+        {/* ============ REPORTES ============ */}
         <div id="tab-reportes" class="hidden space-y-6">
           <section id="r-kpis" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></section>
           <section class="panel">
@@ -260,7 +260,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           </section>
         </div>
 
-        <!-- ============ METAS ============ -->
+        {/* ============ METAS ============ */}
         <div id="tab-metas" class="hidden space-y-6">
           <section class="panel">
             <h2 id="g-title" class="font-semibold">Metas del mes</h2>
@@ -273,10 +273,10 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           <div id="g-list" class="grid gap-4 md:grid-cols-2"></div>
         </div>
 
-        <!-- ============ PERFIL ============ -->
+        {/* ============ PERFIL ============ */}
         <div id="tab-perfil" class="hidden space-y-6">
           <div class="grid gap-6 lg:grid-cols-2">
-            <!-- Datos de la cuenta -->
+            {/* Datos de la cuenta */}
             <section class="panel">
               <h2 class="panel-title">Mi cuenta</h2>
               <div class="flex items-center gap-4">
@@ -310,12 +310,12 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
               <p class="mt-3 text-xs text-texto-3">🔐 Por seguridad, {APP_NAME} no guarda tu correo en claro: solo una huella cifrada. El correo que ves aquí está guardado únicamente en este navegador.</p>
             </section>
 
-            <!-- Cambiar contraseña -->
+            {/* Cambiar contraseña */}
             <section class="panel">
               <h2 class="panel-title">Cambiar contraseña</h2>
               <form id="pw-form" class="space-y-4">
                 <p class="text-sm text-texto-2">Usa la <b class="text-texto">llave de recuperación</b> que te dimos al crear la cuenta.</p>
-                <!-- Solo se muestra si este navegador no tiene guardado el correo de la cuenta -->
+                {/* Solo se muestra si este navegador no tiene guardado el correo de la cuenta */}
                 <div id="pw-email-field" class="hidden">
                   <label for="pw-email" class="field-label">Correo de la cuenta</label>
                   <input id="pw-email" type="email" autocomplete="username" placeholder="correo@ejemplo.com" class="field w-full" />
@@ -345,7 +345,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             </section>
           </div>
 
-          <!-- Atajo de iPhone: tokens de ingesta -->
+          {/* Atajo de iPhone: tokens de ingesta */}
           <section class="panel">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -357,7 +357,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             <ul id="it-list" class="mt-4 divide-y divide-borde"></ul>
           </section>
 
-          <!-- Sesiones -->
+          {/* Sesiones */}
           <section class="panel flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-semibold">Sesiones</h2>
@@ -367,8 +367,8 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           </section>
         </div>
 
-        <!-- ============ ADMIN ============ -->
-        <!-- Solo metadatos: la API no puede descifrar montos, comercios, categorías ni correos. -->
+        {/* ============ ADMIN ============ */}
+        {/* Solo metadatos: la API no puede descifrar montos, comercios, categorías ni correos. */}
         <div id="tab-admin" class="hidden space-y-6">
           <section class="relative overflow-hidden rounded-2xl bg-cashly-fondo p-5 text-white shadow-lg shadow-[#16204A]/20">
             <div class="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-cian/25 blur-3xl"></div>
@@ -454,7 +454,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       </main>
     </div>
 
-    <!-- Llave de recuperación -->
+    {/* Llave de recuperación */}
     <div id="recovery" class="fixed inset-0 z-20 hidden items-center justify-center bg-[#0E1525]/45 p-4 backdrop-blur-sm">
       <div class="animate-aparecer w-full max-w-md space-y-4 rounded-3xl bg-superficie p-7 shadow-2xl ring-1 ring-borde">
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-2xl">🔑</span>
@@ -468,7 +468,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       </div>
     </div>
 
-    <!-- Token del Atajo recién creado (solo se ve una vez) -->
+    {/* Token del Atajo recién creado (solo se ve una vez) */}
     <div id="tok-modal" class="fixed inset-0 z-20 hidden items-center justify-center bg-[#0E1525]/45 p-4 backdrop-blur-sm">
       <div class="animate-aparecer w-full max-w-md space-y-4 rounded-3xl bg-superficie p-7 shadow-2xl ring-1 ring-borde">
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-2xl">📱</span>
@@ -482,7 +482,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       </div>
     </div>
 
-    <!-- Diálogo de confirmación / entrada de texto (reemplaza confirm() y prompt()) -->
+    {/* Diálogo de confirmación / entrada de texto (reemplaza confirm() y prompt()) */}
     <dialog id="dlg" class="cashly-dialog m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-superficie p-0 text-texto shadow-2xl ring-1 ring-borde">
       <form method="dialog" class="space-y-4 p-6">
         <div class="flex items-start gap-3">
@@ -494,7 +494,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         </div>
         <input id="dlg-input" class="field hidden w-full" />
         <div class="flex gap-2">
-          <!-- "Aceptar" va primero en el HTML para que Enter lo active; `order` lo deja a la derecha -->
+          {/* "Aceptar" va primero en el HTML para que Enter lo active; `order` lo deja a la derecha */}
           <button id="dlg-ok" value="ok" class="btn-primary order-2 flex-1 text-sm">Aceptar</button>
           <button value="cancel" formnovalidate class="btn-secondary order-1 flex-1">Cancelar</button>
         </div>
@@ -503,7 +503,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
 
     <div class="pointer-events-none fixed right-2 bottom-1 z-10 text-[10px] text-texto-3 select-none">v{VERSION}</div>
 
-    <!-- Notificación -->
+    {/* Notificación */}
     <div id="toast" class="fixed inset-x-4 top-4 z-30 hidden cursor-pointer items-center gap-3 rounded-2xl bg-superficie p-3 pr-4 shadow-xl ring-1 ring-borde sm:inset-x-auto sm:right-4 sm:max-w-sm"></div>
 
     <script>
