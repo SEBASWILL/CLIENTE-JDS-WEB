@@ -16,7 +16,8 @@ const directives: Record<string, string> = {
   'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
   'font-src': "'self' https://fonts.gstatic.com",
   // data: = códigos QR (Authenticator y descarga de la app).
-  'img-src': "'self' data:",
+  // + mosaicos del mapa (pestaña Mapa, OpenStreetMap).
+  'img-src': "'self' data: https://tile.openstreetmap.org",
   // Única API a la que la web puede llamar.
   'connect-src': `'self' ${api}`,
   'object-src': "'none'",

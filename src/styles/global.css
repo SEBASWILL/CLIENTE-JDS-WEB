@@ -132,6 +132,27 @@
 }
 .animate-aparecer { animation: aparecer 0.2s ease-out; }
 
+/*
+ * Reporte en PDF (botón "📄 PDF" de la app): se usa la impresión del navegador → "Guardar como PDF".
+ * .no-print    = controles que no van en el reporte (botones, formularios, filtros, menú).
+ * .print-only  = solo aparece en el reporte (encabezado con título, cuenta y fecha).
+ * .print-expand = contenedores con scroll que en el PDF se muestran completos.
+ */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  /* Sin esto el navegador quita los colores de fondo y las barras salen en blanco. */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print, #toast, #dlg { display: none !important; }
+  .print-only { display: block; }
+  .print-expand { max-height: none !important; overflow: visible !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  /* Que un panel, una fila o una barra no queden partidos entre dos páginas. */
+  .panel, section > div, li, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+}
+
 dialog.cashly-dialog::backdrop {
   background: rgb(14 21 37 / 0.45);
   backdrop-filter: blur(4px);

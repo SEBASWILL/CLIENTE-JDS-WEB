@@ -147,18 +147,32 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
 
     {/* ============ APP ============ */}
     <div id="app" class="hidden">
-      <header class="sticky top-0 z-10 border-b border-borde bg-superficie/85 backdrop-blur">
+      <header class="no-print sticky top-0 z-10 border-b border-borde bg-superficie/85 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <a href="/" class="text-lg"><Logo size={30} /></a>
-          <button id="logout" class="btn-secondary px-3 py-1.5">Salir</button>
+          <div class="flex items-center gap-2">
+            <button id="pdf-btn" class="btn-secondary px-3 py-1.5" title="Descargar en PDF lo que ves en esta pestaña">📄 PDF</button>
+            <button id="logout" class="btn-secondary px-3 py-1.5">Salir</button>
+          </div>
         </div>
       </header>
 
       <main class="mx-auto max-w-5xl space-y-6 p-4 pb-12">
-        <nav class="flex gap-1 rounded-2xl bg-[#E9EBF2] p-1 text-sm font-semibold">
+        {/* Encabezado del reporte: solo aparece al imprimir / guardar en PDF */}
+        <div id="print-head" class="print-only border-b-2 border-brand pb-3">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xl font-extrabold tracking-tight">{APP_NAME}</p>
+              <h1 id="ph-title" class="text-lg font-semibold">Reporte</h1>
+            </div>
+            <p id="ph-meta" class="text-right text-xs text-texto-2"></p>
+          </div>
+        </div>
+        <nav class="no-print flex gap-1 rounded-2xl bg-[#E9EBF2] p-1 text-sm font-semibold">
           <button data-tab="resumen" class="flex-1 rounded-xl px-3 py-2 transition">📊 Resumen</button>
           <button data-tab="reportes" class="flex-1 rounded-xl px-3 py-2 transition">📅 Reportes</button>
           <button data-tab="metas" class="flex-1 rounded-xl px-3 py-2 transition">🎯 Metas</button>
+          <button data-tab="mapa" class="flex-1 rounded-xl px-3 py-2 transition">🗺️ Mapa</button>
           <button data-tab="perfil" class="flex-1 rounded-xl px-3 py-2 transition">👤 Perfil</button>
           {/* Solo se muestra si la API reconoce la cuenta como administrador */}
           <button data-tab="admin" class="hidden flex-1 rounded-xl px-3 py-2 transition">🛡️ Admin</button>
@@ -198,7 +212,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
               <div id="cats" class="space-y-4"></div>
             </section>
 
-            <section class="panel lg:col-span-2">
+            <section class="no-print panel lg:col-span-2">
               <h2 class="panel-title">Registrar gasto manual</h2>
               <form id="tx-form" class="grid gap-3 sm:grid-cols-6">
                 <select id="f-type" class="field sm:col-span-2">
@@ -211,6 +225,10 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
                 <input id="f-card" placeholder="Tarjeta (ej. Visa 4242)" class="field hidden sm:col-span-2" />
                 <input id="f-desc" placeholder="Descripción (opcional)" class="field sm:col-span-4" />
                 <button class="btn-primary sm:col-span-2">Agregar</button>
+                <label class="flex items-center gap-2 text-sm text-texto-2 sm:col-span-6">
+                  <input id="f-loc" type="checkbox" class="h-4 w-4 accent-brand" />
+                  📍 Guardar mi ubicación actual (el navegador te pedirá permiso)
+                </label>
               </form>
             </section>
           </div>
@@ -218,7 +236,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           <section class="overflow-hidden rounded-2xl bg-superficie shadow-[0_1px_3px_rgb(14_21_37/0.05)] ring-1 ring-borde">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borde p-5">
               <h2 class="font-semibold">Transacciones</h2>
-              <div class="flex gap-2">
+              <div class="no-print flex gap-2">
                 <select id="flt-type" class="field-sm">
                   <option value="">Todos los tipos</option>
                   <option value="card">💳 Tarjeta</option>
@@ -258,7 +276,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           </div>
           <section class="panel">
             <h2 class="panel-title">Detalle por día</h2>
-            <div class="max-h-80 overflow-auto"><table id="r-table" class="w-full text-sm"></table></div>
+            <div class="print-expand max-h-80 overflow-auto"><table id="r-table" class="w-full text-sm"></table></div>
           </section>
         </div>
 
@@ -266,13 +284,33 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         <div id="tab-metas" class="hidden space-y-6">
           <section class="panel">
             <h2 id="g-title" class="font-semibold">Metas del mes</h2>
-            <form id="g-form" class="mt-4 grid gap-3 sm:grid-cols-4">
+            <form id="g-form" class="no-print mt-4 grid gap-3 sm:grid-cols-4">
               <select id="g-cat" class="field"></select>
               <input id="g-limit" required placeholder="Límite mensual (ej. 2.000.000)" class="field sm:col-span-2" />
               <button class="btn-primary">Crear meta</button>
             </form>
           </section>
           <div id="g-list" class="grid gap-4 md:grid-cols-2"></div>
+        </div>
+
+        {/* ============ MAPA ============ */}
+        {/* Dónde se hizo cada gasto: la ubicación la envía el iPhone al pagar o se toma al registrar un gasto manual. */}
+        <div id="tab-mapa" class="hidden space-y-6">
+          <section class="panel">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-semibold">Mapa de gastos</h2>
+              <p id="map-count" class="text-sm text-texto-2"></p>
+            </div>
+            <div id="map" class="relative z-0 h-[28rem] overflow-hidden rounded-xl ring-1 ring-borde print:h-[16cm]"></div>
+            <p id="map-empty" class="empty mt-4 hidden">
+              Aún no hay gastos con ubicación. Se agregan solos al pagar con la app del iPhone, o marca
+              «📍 Guardar mi ubicación» al registrar un gasto manual.
+            </p>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Lugares donde más gastas</h2>
+            <ol id="map-places" class="space-y-2.5 text-sm"></ol>
+          </section>
         </div>
 
         {/* ============ PERFIL ============ */}
@@ -380,7 +418,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
                 <p id="ad-range-label" class="text-sm text-white/70">Últimos 30 días</p>
                 <p class="mt-1 text-xs text-white/50">Solo metadatos: montos, comercios, categorías y correos siguen cifrados.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-sm">
+              <div class="no-print flex flex-wrap items-center gap-2 text-sm">
                 <div class="flex gap-1 rounded-xl bg-white/10 p-1">
                   <button data-range="7" class="rounded-lg px-3 py-1.5 font-medium transition">7 días</button>
                   <button data-range="30" class="rounded-lg px-3 py-1.5 font-medium transition">30 días</button>
@@ -424,14 +462,14 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
                 <h2 class="font-semibold">Cuentas registradas</h2>
                 <p id="ad-users-count" class="text-xs text-texto-3"></p>
               </div>
-              <form id="ad-search" class="flex gap-2">
+              <form id="ad-search" class="no-print flex gap-2">
                 <input id="ad-email" type="email" placeholder="Buscar por correo exacto" class="field-sm w-56 py-2" />
                 <button class="btn-secondary px-3 py-1.5 text-xs">Buscar</button>
                 <button type="button" id="ad-search-clear" class="hidden px-2 text-xs text-texto-2 hover:text-texto">Limpiar</button>
               </form>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[720px] text-sm">
+            <div class="print-expand overflow-x-auto">
+              <table class="w-full min-w-[720px] text-sm print:min-w-0">
                 <thead class="bg-superficie-2 text-left text-xs text-texto-2 uppercase">
                   <tr>
                     <th class="px-5 py-3 font-medium">Cuenta</th>
@@ -503,13 +541,15 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       </form>
     </dialog>
 
-    <div class="pointer-events-none fixed right-2 bottom-1 z-10 text-[10px] text-texto-3 select-none">v{VERSION}</div>
+    <div class="no-print pointer-events-none fixed right-2 bottom-1 z-10 text-[10px] text-texto-3 select-none">v{VERSION}</div>
 
     {/* Notificación */}
     <div id="toast" class="fixed inset-x-4 top-4 z-30 hidden cursor-pointer items-center gap-3 rounded-2xl bg-superficie p-3 pr-4 shadow-xl ring-1 ring-borde sm:inset-x-auto sm:right-4 sm:max-w-sm"></div>
 
     <script>
-      import { API_URL, RECAPTCHA_SITE_KEY } from '../config';
+      import { API_URL, RECAPTCHA_SITE_KEY, APP_NAME } from '../config';
+      import L from 'leaflet';
+      import 'leaflet/dist/leaflet.css';
       const $ = (s) => document.querySelector(s);
       const store = {
         get: (k, d = null) => localStorage.getItem(k) ?? d,
@@ -913,7 +953,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-superficie-2 text-lg ring-1 ring-borde">${t.type === 'cash' ? '💵' : '💳'}</div>
             <div class="min-w-0 flex-1">
               <p class="truncate font-semibold">${esc(t.merchant)}</p>
-              <p class="text-xs text-texto-3">${when}${t.card ? ' · ' + esc(t.card) : ''} · ${src}</p>
+              <p class="text-xs text-texto-3">${when}${t.card ? ' · ' + esc(t.card) : ''} · ${src}${hasLoc(t) ? ` · <button data-act="map" class="no-print text-brand hover:underline" title="Ver en el mapa">📍 Ver en mapa</button>` : ''}</p>
               ${t.description ? `<p class="truncate text-xs text-texto-2">${esc(t.description)}</p>` : ''}
             </div>
             <p class="font-bold tabular-nums ${t.status === 'declined' ? 'text-texto-3 line-through' : ''}">${money(t.amount, t.currency)}</p>
@@ -924,7 +964,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             <select data-act="status" class="rounded-full border-0 px-2.5 py-1 text-xs font-semibold outline-none ${STATUS_CLS[t.status] || ''}">
               ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-            <button data-act="delete" class="rounded-lg p-1.5 text-texto-3 transition hover:bg-red-50 hover:text-error" title="Borrar">✕</button>
+            <button data-act="delete" class="no-print rounded-lg p-1.5 text-texto-3 transition hover:bg-red-50 hover:text-error" title="Borrar">✕</button>
           </li>`;
         }).join('');
       }
@@ -939,6 +979,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         } catch (err) { toast(err.message, 'error'); }
       };
       $('#list').onclick = async (e) => {
+        if (e.target.dataset.act === 'map') { mapFocusId = e.target.closest('li').dataset.id; showTab('mapa'); return; }
         if (e.target.dataset.act !== 'delete') return;
         const id = e.target.closest('li').dataset.id;
         if (!(await ask({ title: '¿Borrar esta transacción?', message: 'Esta acción no se puede deshacer.', ok: 'Borrar', danger: true }))) return;
@@ -958,10 +999,108 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         if ($('#f-desc').value) body.description = $('#f-desc').value;
         if (type === 'card' && $('#f-card').value) body.card = $('#f-card').value;
         try {
+          if ($('#f-loc').checked) body.location = await currentLocation();
           await call('POST', '/v1/transactions', body);
           e.target.reset(); $('#f-card').classList.add('hidden');
           toast('Gasto agregado', 'success'); load();
         } catch (err) { toast(err.message, 'error'); }
+      };
+
+      // ---------- Mapa ----------
+      // La API guarda (cifrada) la ubicación opcional de cada gasto: location = { lat, lng, accuracy? }.
+      // Mapa con Leaflet + OpenStreetMap; los puntos son círculos (SVG), así no se cargan imágenes de íconos.
+      const hasLoc = (t) => !!t.location && Number.isFinite(t.location.lat) && Number.isFinite(t.location.lng);
+      let map, mapLayer, mapFocusId = null;
+      const mapMarkers = new Map();
+
+      function currentLocation() {
+        return new Promise((resolve, reject) => {
+          const fail = () => reject(new Error('No se pudo obtener tu ubicación. Revisa el permiso del navegador o desmarca «Guardar mi ubicación».'));
+          if (!navigator.geolocation) return fail();
+          navigator.geolocation.getCurrentPosition(({ coords }) => resolve({
+            lat: coords.latitude, lng: coords.longitude,
+            accuracy: Math.min(100000, Math.round(coords.accuracy * 10) / 10),
+          }), fail, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+        });
+      }
+
+      function ensureMap() {
+        if (map) return;
+        map = L.map('map', { scrollWheelZoom: false }).setView([4.6097, -74.0817], 11); // Bogotá mientras no hay puntos
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        }).addTo(map);
+        mapLayer = L.layerGroup().addTo(map);
+        window.addEventListener('beforeprint', () => map.invalidateSize());
+      }
+
+      function focusMarker(id) {
+        const m = mapMarkers.get(id);
+        if (!m) return;
+        map.setView(m.getLatLng(), Math.max(map.getZoom(), 16));
+        m.openPopup();
+      }
+
+      async function loadMap() {
+        ensureMap();
+        // El contenedor estaba oculto (tamaño 0): Leaflet debe recalcular su tamaño al mostrarse.
+        requestAnimationFrame(() => map.invalidateSize());
+        try {
+          const { items } = await call('GET', '/v1/transactions?limit=200');
+          const pts = items.filter(hasLoc);
+          mapLayer.clearLayers(); mapMarkers.clear();
+          const max = Math.max(1, ...pts.map((t) => Number(t.amount) || 0));
+          for (const t of pts) {
+            const declined = t.status === 'declined';
+            const when = new Date(t.occurred_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+            const m = L.circleMarker([t.location.lat, t.location.lng], {
+              radius: 6 + 12 * Math.sqrt((Number(t.amount) || 0) / max),
+              color: '#fff', weight: 2, fillOpacity: 0.85,
+              fillColor: declined ? '#9AA1B3' : '#4F6BFF',
+            }).bindPopup(`
+              <b>${esc(t.merchant)}</b><br>
+              <span style="font-size:15px;font-weight:700${declined ? ';text-decoration:line-through' : ''}">${money(t.amount, t.currency)}</span><br>
+              <span style="color:#6B7280">${esc(when)}${t.category ? ' · ' + esc(t.category) : ''}</span>
+              ${t.location.accuracy ? `<br><span style="color:#9AA1B3">Precisión ±${Math.round(t.location.accuracy)} m</span>` : ''}`);
+            m.addTo(mapLayer);
+            mapMarkers.set(t.id, m);
+          }
+          $('#map-count').textContent = pts.length
+            ? `${pts.length} de ${items.length} gastos con ubicación`
+            : '';
+          $('#map-empty').classList.toggle('hidden', pts.length > 0);
+          renderPlaces(pts);
+          if (pts.length) {
+            requestAnimationFrame(() => {
+              map.fitBounds(L.latLngBounds(pts.map((t) => [t.location.lat, t.location.lng])), { padding: [30, 30], maxZoom: 15 });
+              if (mapFocusId) { focusMarker(mapFocusId); mapFocusId = null; }
+            });
+          }
+        } catch (err) { toast(err.message, 'error'); }
+      }
+
+      // Agrupa por comercio y zona (~100 m) para ver dónde se concentra el gasto.
+      function renderPlaces(pts) {
+        const places = new Map();
+        for (const t of pts) {
+          if (t.status === 'declined') continue;
+          const key = `${t.merchant.trim().toLowerCase()}|${t.location.lat.toFixed(3)}|${t.location.lng.toFixed(3)}`;
+          const p = places.get(key) ?? places.set(key, { merchant: t.merchant.trim(), currency: t.currency, total: 0, count: 0, id: t.id }).get(key);
+          p.total += Number(t.amount) || 0; p.count++;
+        }
+        const top = [...places.values()].sort((a, b) => b.total - a.total).slice(0, 8);
+        $('#map-places').innerHTML = top.map((p, i) => `
+          <li class="flex items-center gap-3">
+            <span class="w-5 text-right text-texto-3 tabular-nums">${i + 1}.</span>
+            <button data-place="${esc(p.id)}" class="min-w-0 flex-1 truncate text-left font-medium hover:text-brand">📍 ${esc(p.merchant)}</button>
+            <span class="text-xs text-texto-3">${p.count} ${p.count === 1 ? 'gasto' : 'gastos'}</span>
+            <span class="font-semibold tabular-nums">${money(p.total, p.currency)}</span>
+          </li>`).join('') || '<li class="empty">Sin datos todavía.</li>';
+      }
+      $('#map-places').onclick = (e) => {
+        const id = e.target.closest('[data-place]')?.dataset.place;
+        if (id) { focusMarker(id); $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       };
 
       // ---------- Perfil ----------
@@ -1063,9 +1202,32 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
       const fmtShort = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
       let DEMO = false; // true = la API no tiene los endpoints nuevos: se muestran datos de ejemplo
 
+      // ---------- Reporte en PDF ----------
+      // Usa la impresión del navegador ("Guardar como PDF"): las gráficas son HTML, así que salen nítidas
+      // y no hace falta ninguna librería. Se imprime solo la pestaña visible; los controles llevan .no-print.
+      const PRINTABLE = { resumen: 'Resumen de gastos', reportes: 'Reporte de gastos · últimos 30 días', metas: 'Metas del mes', mapa: 'Mapa de gastos', admin: 'Panel de administración' };
+      let currentTab = 'resumen';
+      $('#pdf-btn').onclick = () => {
+        const now = new Date();
+        let title = PRINTABLE[currentTab];
+        if (currentTab === 'metas') title = $('#g-title').textContent;
+        if (currentTab === 'admin') title += ' · ' + $('#ad-range-label').textContent;
+        $('#ph-title').textContent = title;
+        $('#ph-meta').innerHTML = [
+          store.get('email') ? esc(store.get('email')) : '',
+          'Generado el ' + esc(now.toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })),
+          DEMO && currentTab !== 'resumen' ? '<b>Incluye datos de ejemplo</b>' : '',
+        ].filter(Boolean).join('<br>');
+        // El título de la página es el nombre que el navegador propone para el archivo PDF.
+        const prevTitle = document.title;
+        document.title = `${APP_NAME} - ${PRINTABLE[currentTab].split(' · ')[0]} - ${iso(now)}`;
+        window.addEventListener('afterprint', () => (document.title = prevTitle), { once: true });
+        window.print();
+      };
+
       document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
       function showTab(t) {
-        ['resumen', 'reportes', 'metas', 'perfil', 'admin'].forEach((x) => $('#tab-' + x).classList.toggle('hidden', x !== t));
+        ['resumen', 'reportes', 'metas', 'mapa', 'perfil', 'admin'].forEach((x) => $('#tab-' + x).classList.toggle('hidden', x !== t));
         document.querySelectorAll('[data-tab]').forEach((b) => {
           const on = b.dataset.tab === t;
           b.classList.toggle('bg-superficie', on); b.classList.toggle('text-brand', on); b.classList.toggle('shadow-sm', on);
@@ -1073,9 +1235,12 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         });
         if (t === 'reportes') loadReports();
         if (t === 'metas') loadGoals();
+        if (t === 'mapa') loadMap();
         if (t === 'perfil') loadProfile();
+        currentTab = t;
+        $('#pdf-btn').classList.toggle('hidden', !PRINTABLE[t]); // el perfil no tiene gráficas
         if (t === 'admin') loadAdmin();
-        $('#demo-note').classList.toggle('hidden', !DEMO || t === 'perfil' || t === 'resumen' || t === 'admin');
+        $('#demo-note').classList.toggle('hidden', !DEMO || t === 'perfil' || t === 'resumen' || t === 'admin' || t === 'mapa');
       }
       // Pide a la API real; si el endpoint no existe (404) usa datos de ejemplo.
       async function getNew(path, demoFn) {
@@ -1193,7 +1358,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
           <div class="panel" data-id="${g.id}">
             <div class="flex items-center justify-between">
               <h3 class="flex items-center gap-2 font-semibold"><span class="h-2.5 w-2.5 rounded-full ${g.category ? catColor(g.category) : 'bg-brand'}"></span>${g.category ? esc(g.category.charAt(0).toUpperCase() + g.category.slice(1)) : 'Total del mes'}</h3>
-              <div class="flex gap-1 text-xs">
+              <div class="no-print flex gap-1 text-xs">
                 <button data-g="edit" class="rounded-lg px-2 py-1 text-texto-2 transition hover:bg-superficie-2 hover:text-texto">Editar</button>
                 <button data-g="del" class="rounded-lg px-2 py-1 text-error transition hover:bg-red-50">Borrar</button>
               </div>
@@ -1388,7 +1553,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
             <td class="py-3 text-right tabular-nums">${u.goals}</td>
             <td class="py-3 pl-6 text-texto-2" title="${u.last_activity_at ? new Date(u.last_activity_at).toLocaleString('es-CO') : ''}">${ago(u.last_activity_at)}</td>
             <td class="px-5 py-3 text-right">
-              ${u.is_admin ? '' : '<button data-del class="rounded-lg px-2 py-1 text-xs font-medium text-error transition hover:bg-red-50">Eliminar</button>'}
+              ${u.is_admin ? '' : '<button data-del class="no-print rounded-lg px-2 py-1 text-xs font-medium text-error transition hover:bg-red-50">Eliminar</button>'}
             </td>
           </tr>`).join('');
       }
