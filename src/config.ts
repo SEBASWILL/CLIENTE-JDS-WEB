@@ -7,7 +7,7 @@ export const API_URL = 'https://api.cashly.lat';
 export const RECAPTCHA_SITE_KEY = '6Le9_TouAAAAANWJVTeoZOLYC6BS9BEl9lEHbrk7';
 
 // Versión de la web que se muestra en la esquina inferior derecha.
-export const VERSION = '5.2.8';
+export const VERSION = '5.3.1.M';
 
 // Nombre de la aplicación (landing y app).
 export const APP_NAME = 'Cashly';

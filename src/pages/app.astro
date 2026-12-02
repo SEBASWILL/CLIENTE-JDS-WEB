@@ -946,14 +946,13 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
         if (!items.length) { $('#list').innerHTML = '<li class="p-10 text-center text-sm text-texto-3">No hay transacciones. Agrega una arriba o paga con Apple Pay usando el Atajo del iPhone.</li>'; return; }
         $('#list').innerHTML = items.map((t) => {
           const cats = CATS.includes(t.category) || !t.category ? CATS : [...CATS, t.category];
-          const src = t.source === 'ios-shortcut' ? '📱 Atajo iOS' : t.source === 'manual' ? '✍️ Manual' : esc(t.source);
           const when = new Date(t.occurred_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
           return `
           <li class="flex flex-wrap items-center gap-3 px-5 py-3.5 transition hover:bg-superficie-2" data-id="${t.id}">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-superficie-2 text-lg ring-1 ring-borde">${t.type === 'cash' ? '💵' : '💳'}</div>
             <div class="min-w-0 flex-1">
               <p class="truncate font-semibold">${esc(t.merchant)}</p>
-              <p class="text-xs text-texto-3">${when}${t.card ? ' · ' + esc(t.card) : ''} · ${src}${hasLoc(t) ? ` · <button data-act="map" class="no-print text-brand hover:underline" title="Ver en el mapa">📍 Ver en mapa</button>` : ''}</p>
+              <p class="text-xs text-texto-3">${when}${t.card ? ' · ' + esc(t.card) : ''}${hasLoc(t) ? ` · <button data-act="map" class="no-print text-brand hover:underline" title="Ver en el mapa">📍 Ver en mapa</button>` : ''}</p>
               ${t.description ? `<p class="truncate text-xs text-texto-2">${esc(t.description)}</p>` : ''}
             </div>
             <p class="font-bold tabular-nums ${t.status === 'declined' ? 'text-texto-3 line-through' : ''}">${money(t.amount, t.currency)}</p>
